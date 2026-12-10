@@ -1,0 +1,43 @@
+# Course Atlas for LearnHarness
+
+Official syllabi in your lessons. The plugin reads data from the open course-atlas
+repository: university course syllabi (learning outcomes, examination, entry
+requirements) and Sweden's national school syllabi (central content, grading criteria). Lessons teach toward your course's learning outcomes, and you see which
+outcomes you have shown.
+
+## What it does
+
+- **Course Atlas page** (sidebar): search courses and school syllabi by code or name; add
+  the courses you take to **My courses**, each with its syllabus version and your progress.
+- **Course page**: learning outcomes with your status, examination parts, entry
+  requirements and content, every syllabus version on file, and a link to the official text.
+  **Study** or **Practise** a course, or one learning outcome; mark outcomes you already know.
+- **In lessons**: the prober, teacher and practice agents get tools to search and read
+  syllabi and to record outcomes you have demonstrated, and are told which courses you take.
+  A lesson's top bar shows its syllabus.
+
+## Data source
+
+By default the plugin reads the public repository
+[All-Light/course-atlas](https://github.com/All-Light/course-atlas), so it works on any
+machine with no setup. It downloads the `data/` of the branch's latest commit once, then
+checks daily for a newer commit (or now, with **Check for new data**).
+
+In **Settings → Course Atlas** you can point it at a fork (`owner/name` and a branch), or
+at a **folder** with a local checkout (the folder containing `data/`), read in place, for
+working on the data itself.
+
+The plugin builds a search index of the data and keeps it, your courses and your outcome
+progress in its own data folder. Nothing is sent anywhere except the GitHub downloads.
+
+## Development
+
+```bash
+npm install
+npm run sdk -- ../../learnharness     # plugin API types from a LearnHarness checkout
+npm test && npm run typecheck
+npm run smoke -- /path/to/course-atlas  # read real data through the plugin's code
+npm run install:local -- ../../learnharness/data/plugins
+```
+
+Licence: AGPL-3.0-only. Bundled: typebox (MIT), yaml (ISC), fflate (MIT).
