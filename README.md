@@ -5,6 +5,8 @@ repository: university course syllabi (learning outcomes, examination, entry
 requirements) and Sweden's national school syllabi (central content, grading criteria). Lessons teach toward your course's learning outcomes, and you see which
 outcomes you have shown.
 
+![A course page: the learning outcomes of Single Variable Calculus, with the ones you have shown](docs/screenshots/course.png)
+
 ## What it does
 
 - **Course Atlas page** (sidebar): search courses and school syllabi by code or name; add
@@ -15,6 +17,30 @@ outcomes you have shown.
 - **In lessons**: the prober, teacher and practice agents get tools to search and read
   syllabi and to record outcomes you have demonstrated, and are told which courses you take.
   A lesson's top bar shows its syllabus.
+
+### Screenshots
+
+The progress shown is example data.
+
+**Search** by code or name, across university courses and school syllabi.
+
+![Searching for calculus courses](docs/screenshots/search.png)
+
+**My courses**, each with its syllabus version and your progress.
+
+![My courses with one course and its outcome progress](docs/screenshots/my-courses.png)
+
+**The rest of the syllabus**: examination parts, entry requirements and content.
+
+![A course page's examination, entry requirements and content](docs/screenshots/course-details.png)
+
+**School syllabi** from Skolverket, with their central content.
+
+![The national syllabus Matematik nivå 1c with its central content](docs/screenshots/school-syllabus.png)
+
+**In a lesson**, the Course syllabus button opens the syllabus the lesson works toward.
+
+![A lesson with its course syllabus open over it](docs/screenshots/lesson.png)
 
 ## Data source
 
