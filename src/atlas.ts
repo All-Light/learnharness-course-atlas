@@ -53,7 +53,7 @@ export interface Outcome {
 export interface FieldInfo {
   method: string;
   score: number;
-  decision: "accept" | "provisional" | "review";
+  decision: "accept" | "provisional" | "review" | "absent";
   reasons?: string[];
 }
 export interface SyllabusRecord {
@@ -329,9 +329,22 @@ export function moduleLines(modules: Module[] | undefined, indent = ""): string[
 /** Fields the pipeline did not settle, for an honest caveat. */
 export function uncertainFields(s: SyllabusRecord): string[] {
   return Object.entries(s.extraction?.fields ?? {})
-    .filter(([, f]) => f.decision !== "accept")
+    .filter(([, f]) => f.decision !== "accept" && f.decision !== "absent")
     .map(([name]) => name.replace(/_/g, " "));
 }
+
+/**
+ * Whether a syllabus record carries its body (outcomes or content). Institutions often
+ * publish an English page with only the header for syllabi they have not translated;
+ * course-atlas marks those `untranslated`.
+ */
+export function hasBody(s: SyllabusRecord): boolean {
+  if (s.extraction?.status === "untranslated") return false;
+  return Boolean(s.learning_outcomes?.length || s.sections?.content || s.sections?.assessment);
+}
+
+const LANGUAGE: Record<string, string> = { sv: "Swedish", en: "English" };
+export const languageName = (lang: string) => LANGUAGE[lang] ?? lang;
 
 export type OutcomeStatus = "demonstrated" | "needs_work";
 const SECTION_TITLES: Record<string, string> = {
@@ -352,10 +365,12 @@ export function courseForModel(args: {
   terms: string[];
   marks: Record<string, { status: OutcomeStatus }>;
   lang: string;
+  /** True when the learner's language version of this syllabus has no body. */
+  untranslated?: boolean;
   maxSection?: number;
 }): string {
   const { course, syllabus, lang } = args;
-  const title = syllabus?.title ?? pick(course.title, lang);
+  const title = pick(course.title, lang) || syllabus?.title || course.code;
   const term = syllabus?.valid_from;
   const lines = [`# ${title} (${course.code}), ${args.ownerName}`];
   const facts = [
@@ -374,6 +389,13 @@ export function courseForModel(args: {
     if (eligibility) lines.push("", "## Entry requirements", eligibility);
     if (course.urls) lines.push("", `Official page: ${pick(course.urls, lang)}`);
     return lines.join("\n");
+  }
+  if (args.untranslated) {
+    lines.push(
+      hasBody(syllabus)
+        ? `Note: ${args.ownerName} has not translated this syllabus into ${languageName(lang)}; below is the ${languageName(syllabus.lang)} original. Teach in the learner's language and quote outcomes in the original where precision matters.`
+        : `Note: this syllabus has not been translated into ${languageName(lang)}, and its original is not in Course Atlas yet: only the header facts below are known. The official syllabus is at ${syllabus.source.url}.`,
+    );
   }
   const others = args.terms.filter((t) => t !== term);
   lines.push(

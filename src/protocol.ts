@@ -54,7 +54,10 @@ export interface CourseView {
   terms: string[];
   /** The version shown, or null when none is on file. */
   term: string | null;
+  /** In the learner's language when it has a body, else the original (see `untranslated`). */
   syllabus: SyllabusRecord | null;
+  /** The learner's language version of this term has only the header (not translated). */
+  untranslated: boolean;
 }
 export interface SchoolView {
   ref: string;

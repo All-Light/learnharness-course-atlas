@@ -52,7 +52,7 @@ test("a folder source is indexed and searchable", async () => {
   const state = await h.call<State>("state");
   assert.equal(state.error, null);
   assert.equal(state.settings.lang, "en", "English unless the learner picks Swedish");
-  assert.deepEqual(state.source?.counts, { courses: 2, programmes: 1, school: 3, institutions: 1 });
+  assert.deepEqual(state.source?.counts, { courses: 3, programmes: 1, school: 3, institutions: 1 });
   const hits = await h.call<Hit[]>("search", { query: "envariabel" });
   assert.equal(hits[0]?.ref, "se/uu/1MA013");
   assert.deepEqual(hits[0]?.ownerName, { sv: "Uppsala universitet", en: "Uppsala University" });
@@ -77,7 +77,7 @@ test("registering a course follows a syllabus version and tells the agents", asy
   const again = await h.call<CourseView>("course", { ref: "se/uu/1MA013" });
   assert.equal(again.term, "2022-HT", "the registered version is shown by default");
   const teacher = h.instructions.find((i) => i.agents.includes("teacher"))!;
-  assert.match(teacher.text, /- Envariabelanalys \[atlas:se\/uu\/1MA013@2022-HT\]/);
+  assert.match(teacher.text, /- Single Variable Calculus \[atlas:se\/uu\/1MA013@2022-HT\]/);
   await h.call("unenrol", { ref: "se/uu/1MA013" });
   assert.doesNotMatch(h.instructions.find((i) => i.agents.includes("teacher"))!.text, /registered these courses/);
 });
@@ -146,11 +146,28 @@ test("a fresh install reads the public course-atlas repository from GitHub, down
       assert.equal(state.error, null);
       assert.deepEqual([state.settings.source, state.settings.repo, state.settings.ref], ["github", "All-Light/course-atlas", "main"]);
       assert.equal(state.source?.label, `All-Light/course-atlas@main (${sha.slice(0, 7)})`);
-      assert.deepEqual(state.source?.counts, { courses: 2, programmes: 1, school: 3, institutions: 1 });
+      assert.deepEqual(state.source?.counts, { courses: 3, programmes: 1, school: 3, institutions: 1 });
       const hits = await h.call<Hit[]>("search", { query: "1MA013" });
       assert.equal(hits[0]?.ref, "se/uu/1MA013");
       await h.call("refresh"); // same commit: checked, not downloaded again
       assert.equal(seen.filter((u) => u.startsWith("https://codeload.github.com/")).length, 1);
     },
   );
+});
+
+test("an untranslated English syllabus shows the Swedish original, and says so", async () => {
+  const h = harness();
+  const view = await h.call<CourseView>("course", { ref: "se/uu/1BG220", term: "2024-VT" });
+  assert.equal(view.untranslated, true);
+  assert.equal(view.syllabus?.lang, "sv");
+  assert.ok(view.syllabus?.learning_outcomes?.length, "the original has the outcomes");
+  const { atlas_read_course } = h.tools();
+  const read = await atlas_read_course!.execute("c1", { ref: "se/uu/1BG220@2024-VT" });
+  assert.match(read.content[0]!.text, /has not translated this syllabus into English; below is the Swedish original/);
+  assert.match(read.content[0]!.text, /## Learning outcomes/);
+  // In Swedish nothing is missing.
+  await h.call("saveSettings", { lang: "sv" });
+  const sv = await h.call<CourseView>("course", { ref: "se/uu/1BG220", term: "2024-VT" });
+  assert.equal(sv.untranslated, false);
+  assert.equal(sv.syllabus?.lang, "sv");
 });

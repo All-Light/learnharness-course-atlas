@@ -9,6 +9,7 @@ import type { PluginBackendContext, PluginToolContext } from "learnharness-plugi
 import { Type } from "typebox";
 import {
   courseForModel,
+  hasBody,
   parseRef,
   pick,
   pickVersion,
@@ -148,7 +149,15 @@ export function activate(ctx: PluginBackendContext) {
     const found = await readCourse(snap.root, r);
     if (!found) throw new Error(`Course Atlas has no course ${refKey(r)}.`);
     const version = pickVersion(found.files, settings.lang, wanted ?? r.term ?? enrolmentTerm(refKey(r)));
-    const syllabus = version ? await readSyllabus(snap.root, r, version) : null;
+    let syllabus = version ? await readSyllabus(snap.root, r, version) : null;
+    // An untranslated version has only the header: show the original of the same term.
+    const untranslated = Boolean(version && syllabus && syllabus.lang === settings.lang && !hasBody(syllabus));
+    if (version && untranslated) {
+      const originals = found.files.filter((f) => f.term === version.term && f.lang !== version.lang);
+      const original = originals.find((f) => f.variant === version.variant) ?? originals[0];
+      const other = original ? await readSyllabus(snap.root, r, original) : null;
+      if (other && hasBody(other)) syllabus = other;
+    }
     return {
       ref: refKey(r),
       record: found.record,
@@ -156,6 +165,7 @@ export function activate(ctx: PluginBackendContext) {
       terms: versionTerms(found.files),
       term: version?.term ?? null,
       syllabus,
+      untranslated,
     };
   }
 
@@ -242,7 +252,7 @@ export function activate(ctx: PluginBackendContext) {
     const i = input(raw);
     const r = refOf(i.ref);
     const view = await courseView(r, termOrNull(i.term));
-    store.enrol(view.ref, termOrNull(i.term), view.syllabus?.title ?? pick(view.record.title, settings.lang));
+    store.enrol(view.ref, termOrNull(i.term), pick(view.record.title, settings.lang) || view.syllabus?.title || view.record.code);
     changed();
     return state();
   });
@@ -348,7 +358,7 @@ export function activate(ctx: PluginBackendContext) {
         if (isSchool(idx, r)) throw new Error("That is a school syllabus; use atlas_read_school_syllabus.");
         const view = await courseView(r);
         if (signal?.aborted || ctx.signal.aborted) throw new Error("Cancelled");
-        const title = view.syllabus?.title ?? pick(view.record.title, settings.lang);
+        const title = pick(view.record.title, settings.lang) || view.syllabus?.title || view.record.code;
         if (store.linkSession(context.chatId, { ref: view.ref, term: view.term, title })) notify();
         return text(
           courseForModel({
@@ -359,6 +369,7 @@ export function activate(ctx: PluginBackendContext) {
             terms: view.terms,
             marks: marksFor(view.ref, view.term),
             lang: settings.lang,
+            untranslated: view.untranslated,
           }),
           { ref: view.ref, term: view.term },
         );

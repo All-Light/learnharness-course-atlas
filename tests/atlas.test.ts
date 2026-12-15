@@ -49,6 +49,7 @@ test("the index covers institutions, programmes and school syllabi, and search f
   assert.equal(index.owners["se/skolverket"]?.national, true);
   const kinds = index.entries.map((e) => `${e.kind}:${e.code}`).sort();
   assert.deepEqual(kinds, [
+    "course:1BG220",
     "course:1MA013",
     "course:1MA348",
     "program:TKT2Y",

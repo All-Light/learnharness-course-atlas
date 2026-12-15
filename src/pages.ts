@@ -12,6 +12,8 @@ import {
   schoolTitle,
   termLabel,
   uncertainFields,
+  hasBody,
+  languageName,
   type Outcome,
 } from "./atlas.ts";
 import { el, errorText, externalLink, plainButton, progressBar } from "./dom.ts";
@@ -293,7 +295,7 @@ function courseBody(page: Page, view: CourseView, container: HTMLElement) {
   const { shell } = page;
   const lang = shell.lang;
   const s = view.syllabus;
-  const title = s?.title ?? pick(view.record.title, lang);
+  const title = pick(view.record.title, lang) || s?.title || view.record.code;
   const facts = [
     view.record.code,
     pick(view.ownerName, lang),
@@ -357,8 +359,28 @@ function courseBody(page: Page, view: CourseView, container: HTMLElement) {
     return;
   }
 
+  if (view.untranslated) {
+    const owner = pick(view.ownerName, lang);
+    container.append(
+      el("p", {
+        className: "lh-ca-notice",
+        text: hasBody(s)
+          ? t(
+              shell,
+              `${owner} har inte översatt den här kursplanen till svenska. Det här är originalet på ${s.lang === "en" ? "engelska" : s.lang}.`,
+              `${owner} has not translated this syllabus into English. This is the ${languageName(s.lang)} original.`,
+            )
+          : t(
+              shell,
+              "Den här versionen är inte översatt, och originalet finns inte i Course Atlas ännu. Se den officiella kursplanen.",
+              "This version has not been translated, and Course Atlas does not have the original yet. See the official syllabus.",
+            ),
+      }),
+    );
+  }
+
   const uncertain = uncertainFields(s).map((f) => (lang === "sv" ? (FIELD_SV[f] ?? f) : f));
-  if (uncertain.length)
+  if (uncertain.length && hasBody(s))
     container.append(
       el("p", {
         className: "lh-ca-notice",
