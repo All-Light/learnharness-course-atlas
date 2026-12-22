@@ -10,6 +10,11 @@ outcomes you have shown.
 ## What it does
 
 Search also includes programmes and course packages with official links.
+Choose a programme track and plan revision to see courses by semester. Use
+**Show discontinued tracks** to include past specialisations. Where UU only
+publishes prose, the page shows the original curriculum. Packages show the
+latest dated course list. Open a course from a list or follow **Part of** back
+to a current programme or package.
 [Course plans and progress](docs/course-plans.md) explains the Current, Older
 and Upcoming labels, Swedish original text, and how to switch plans while
 keeping progress on matching outcomes.
