@@ -3,7 +3,7 @@
  *   npm run smoke -- /path/to/course-atlas [query ...]
  * Builds the index (timed), searches, and prints the tutor's copy of the first hit.
  */
-import { courseForModel, parseRef, pick, pickVersion, schoolForModel, search, versionTerms } from "../src/atlas.ts";
+import { courseForModel, parseRef, pick, resolvePlan, schoolForModel, search } from "../src/atlas.ts";
 import { buildIndex, readCourse, readSchool, readSyllabus } from "../src/data.ts";
 import { folderSnapshot } from "../src/source.ts";
 
@@ -34,9 +34,8 @@ if (first) {
     console.log(`\n${schoolForModel({ ref, record: school.record, parent: null, kind: school.kind }).slice(0, 1500)}`);
   } else {
     const found = (await readCourse(snap.root, ref))!;
-    const version = pickVersion(found.files, "sv");
-    const syllabus = version ? await readSyllabus(snap.root, ref, version) : null;
-    const text = courseForModel({ ref, course: found.record, ownerName: pick(index.owners[`${ref.country}/${ref.owner}`]?.name, "sv"), syllabus, terms: versionTerms(found.files), marks: {}, lang: "sv" });
+    const plan = await resolvePlan(found.record, found.files, "sv", null, file => readSyllabus(snap.root, ref, file));
+    const text = courseForModel({ ref, course: found.record, ownerName: pick(index.owners[`${ref.country}/${ref.owner}`]?.name, "sv"), ...plan, marks: {}, lang: "sv" });
     console.log(`\n${text.length} chars for the tutor:\n${text.slice(0, 2500)}`);
   }
 }

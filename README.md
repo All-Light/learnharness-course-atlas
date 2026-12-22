@@ -9,6 +9,11 @@ outcomes you have shown.
 
 ## What it does
 
+Search also includes programmes and course packages with official links.
+[Course plans and progress](docs/course-plans.md) explains the Current, Older
+and Upcoming labels, Swedish original text, and how to switch plans while
+keeping progress on matching outcomes.
+
 - **Course Atlas page** (sidebar): search courses and school syllabi by code or name; add
   the courses you take to **My courses**, each with its syllabus version and your progress.
 - **Course page**: learning outcomes with your status, examination parts, entry

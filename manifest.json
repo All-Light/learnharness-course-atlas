@@ -4,7 +4,7 @@
   "name": "Course Atlas",
   "version": "0.1.0",
   "minAppVersion": "0.8.0",
-  "description": "Official syllabi of your university courses and Sweden's national school curricula, from the open course-atlas repository. Lessons teach to your course's learning outcomes, and you see which outcomes you have shown you master.",
+  "description": "Explore university courses, programmes, course packages and Swedish school syllabi. Choose the course plan your lessons follow and track the outcomes you demonstrate.",
   "main": "main.js",
   "backend": "backend.cjs",
   "styles": "styles.css"
